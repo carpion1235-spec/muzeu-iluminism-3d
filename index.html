@@ -10,938 +10,720 @@
   <style>
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f1218;
-      color: #f4efe6;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #0d1016; color: #f4efe6;
       font-family: 'Inter', system-ui, sans-serif;
     }
     .font-serif { font-family: 'Playfair Display', Georgia, serif; }
-    #canvas-container {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 1;
-    }
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
-      cursor: grab;
-    }
-    canvas:active {
-      cursor: grabbing;
-    }
-    .glass-panel {
-      background: rgba(18, 22, 30, 0.88);
+    #canvas-container { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    canvas { display: block; }
+    .glass {
+      background: rgba(15, 19, 26, 0.78);
       backdrop-filter: blur(10px);
-      border: 1px solid rgba(200, 162, 93, 0.35);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(201, 162, 77, 0.35);
     }
-    .nav-btn {
+    .btn-gold {
+      background: linear-gradient(135deg, #c9a24d, #9f792c);
+      color: #111; font-weight: 600;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .nav-pill {
       transition: all 0.2s ease;
+      border: 1px solid rgba(201, 162, 77, 0.28);
     }
-    .nav-btn.active {
-      background: #c8a25d;
-      color: #12151c;
-      font-weight: 600;
-      border-color: #e2c588;
+    .nav-pill:hover, .nav-pill.active {
+      background: rgba(201, 162, 77, 0.24);
+      border-color: #c9a24d;
+      color: #ffe39f;
     }
-    .modal-backdrop {
-      background: rgba(8, 10, 15, 0.78);
-      backdrop-filter: blur(6px);
-    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(201,162,77,0.45); border-radius: 4px; }
   </style>
 </head>
 <body>
-  <!-- CONTAINER 3D -->
-  <div id="canvas-container"></div>
 
-  <!-- ECRAN DE START -->
-  <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
-    <div class="glass-panel max-w-xl w-full rounded-2xl p-8 text-center">
-      <div class="inline-block px-3 py-1 rounded-full border border-[#c8a25d]/50 text-[#e2c588] text-xs uppercase tracking-widest mb-4">
-        Expoziție Virtuală 3D • Clasa a XI-a
-      </div>
-      <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#f4efe6] mb-3 leading-tight">
-        Muzeul Digital 3D al Iluminismului
-      </h1>
-      <p class="font-serif italic text-[#e2c588] text-lg mb-5">„Dosarul Luminilor”</p>
-      <p class="text-sm text-[#d6ccb8] leading-relaxed mb-6">
-        Explorează o galerie 3D cu 5 săli tematice. Deplasează-te cu <strong class="text-white">W, A, S, D</strong> (sau săgețile), rotește privirea prin <strong class="text-white">click și drag</strong> cu mouse-ul, dă <strong class="text-white">click pe orice tablou</strong> pentru fișa completă sau folosește butoanele de teleportare de jos.
-      </p>
-      <div class="mb-6 px-4 py-2.5 rounded-xl bg-[#c8a25d]/10 border border-[#c8a25d]/30 text-xs sm:text-sm text-[#e2c588]">
-        <strong class="text-[#f4efe6]">Realizat de:</strong> Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela
-      </div>
-      <button id="btn-enter" class="px-8 py-3.5 rounded-xl bg-[#c8a25d] hover:bg-[#e2c588] text-[#12151c] font-semibold text-base shadow-lg transition transform hover:-translate-y-0.5">
-        Intră în muzeu →
+<div id="canvas-container"></div>
+
+<!-- ECRAN DE BUN VENIT -->
+<div id="welcome-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e14]/92 backdrop-blur-md p-4">
+  <div class="glass max-w-2xl w-full rounded-2xl p-6 md:p-10 text-center shadow-2xl">
+    <p class="text-xs uppercase tracking-[0.28em] text-[#d8b464] mb-2">Expoziție Digitală 3D • Clasa a XI-a Real</p>
+    <h1 class="font-serif text-3xl md:text-5xl font-bold text-[#f7f1e3] leading-tight mb-3">
+      Muzeul Digital al Iluminismului
+    </h1>
+    <p class="text-[#d6cec0] text-sm md:text-base mb-5">
+      <em>„Dosarul Luminilor — de la salonul filozofic la satira politică”</em>. Plimbă-te prin cele 5 săli, inspectează vitrinele și tablourile, colectează cele <strong>4 Ștampile ale Rațiunii</strong> și rezolvă provocarea finală.
+    </p>
+    <div class="bg-black/30 border border-[#c9a24d]/25 rounded-xl p-3 text-xs md:text-sm text-[#e8decb] mb-6 grid grid-cols-1 md:grid-cols-3 gap-2">
+      <div><strong class="text-[#e0be6f]">W, A, S, D</strong> / Săgeți<br>Deplasare în muzeu</div>
+      <div><strong class="text-[#e0be6f]">Click + Drag</strong><br>Rotește privirea</div>
+      <div><strong class="text-[#e0be6f]">Click pe tablou</strong><br>Citește panoul complet</div>
+    </div>
+    <button id="btn-start" class="btn-gold px-8 py-3 rounded-xl text-base cursor-pointer shadow-lg">
+      Intră în Muzeu →
+    </button>
+    <p class="mt-6 text-xs text-[#c7beae] border-t border-white/10 pt-4">
+      <strong class="text-[#e0be6f]">Realizat de:</strong> Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela
+    </p>
+  </div>
+</div>
+
+<!-- ANTET -->
+<header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+  <div class="glass rounded-xl px-4 py-2 pointer-events-auto">
+    <div class="font-serif text-sm md:text-base font-semibold text-[#f5ebd6]">Muzeul Iluminismului</div>
+    <div id="room-label" class="text-[11px] text-[#d8b464] uppercase tracking-wider">Holul de Intrare • Hartă</div>
+  </div>
+
+  <div class="glass rounded-xl px-4 py-2 flex items-center gap-3 pointer-events-auto">
+    <div class="text-xs text-[#e5dccb]">
+      Ștampile: <strong id="stamp-count" class="text-[#e0be6f]">0 / 4</strong>
+    </div>
+    <div id="stamp-dots" class="flex gap-1.5">
+      <span data-idx="0" class="w-3 h-3 rounded-full border border-[#c9a24d] bg-transparent"></span>
+      <span data-idx="1" class="w-3 h-3 rounded-full border border-[#c9a24d] bg-transparent"></span>
+      <span data-idx="2" class="w-3 h-3 rounded-full border border-[#c9a24d] bg-transparent"></span>
+      <span data-idx="3" class="w-3 h-3 rounded-full border border-[#c9a24d] bg-transparent"></span>
+    </div>
+    <button id="btn-sources" class="text-xs px-2.5 py-1 rounded-lg border border-[#c9a24d]/40 hover:bg-[#c9a24d]/20 cursor-pointer">
+      Surse & Credite
+    </button>
+  </div>
+</header>
+
+<!-- BARĂ TELEPORTARE JOS -->
+<nav class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 glass rounded-2xl p-1.5 flex items-center gap-1 max-w-[96vw] overflow-x-auto">
+  <button class="nav-pill active px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="hol">🏛️ Hol / Hartă</button>
+  <button class="nav-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="c1">1. Zorii Rațiunii</button>
+  <button class="nav-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="c2">2. Iluminism European</button>
+  <button class="nav-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="c3">3. Școala Ardeleană</button>
+  <button class="nav-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="c4">4. „Țiganiada”</button>
+  <button class="nav-pill px-3 py-1.5 rounded-xl text-xs whitespace-nowrap cursor-pointer" data-room="c5">5. Provocare & Surse</button>
+</nav>
+
+<!-- CREDITE DISCRETE COLȚ -->
+<div class="hidden md:block fixed bottom-16 right-4 z-10 text-[10px] text-[#bdb3a1]/80 pointer-events-none text-right">
+  Realizat de: Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina, Spînu Ana-Daniela
+</div>
+
+<!-- MODAL EXPONAT -->
+<div id="exhibit-modal" class="hidden fixed inset-0 z-40 items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+  <div class="glass max-w-2xl w-full rounded-2xl p-6 md:p-7 max-h-[85vh] overflow-y-auto custom-scroll relative shadow-2xl">
+    <button id="close-exhibit" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#c9a24d]/40 hover:bg-[#c9a24d]/20 cursor-pointer">✕</button>
+    <p id="ex-kicker" class="text-xs uppercase tracking-[0.2em] text-[#d8b464] mb-1"></p>
+    <h2 id="ex-title" class="font-serif text-2xl md:text-3xl font-bold text-[#f7f1e3] mb-4"></h2>
+    <div id="ex-body" class="text-sm md:text-[15px] leading-relaxed text-[#e5dccb] space-y-3"></div>
+    <div id="ex-why" class="mt-5 p-3.5 rounded-xl bg-[#c9a24d]/12 border border-[#c9a24d]/35 text-xs md:text-sm text-[#f3e3ba]"></div>
+    <div class="mt-5 flex justify-end">
+      <button id="ex-stamp-btn" class="btn-gold px-5 py-2 rounded-xl text-xs md:text-sm cursor-pointer">
+        Confirmă lectura
       </button>
     </div>
   </div>
+</div>
 
-  <!-- HUD SUS: TITLU, CAMERĂ CURENTĂ & ȘTAMPILE -->
-  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <div class="glass-panel rounded-xl px-4 py-2 pointer-events-auto flex items-center gap-3">
-      <span class="w-8 h-8 rounded-full border border-[#c8a25d] flex items-center justify-center font-serif font-bold text-[#e2c588] text-sm">ML</span>
-      <div>
-        <div class="text-[10px] uppercase tracking-widest text-[#e2c588]">Camera curentă</div>
-        <div id="current-room-label" class="font-serif text-sm sm:text-base font-semibold text-[#f4efe6]">Holul de Intrare / Harta</div>
-        <div class="text-[10px] text-[#d6ccb8]/80 hidden sm:block">Realizat de: Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela</div>
-      </div>
-    </div>
-
-    <div class="flex items-center gap-2 pointer-events-auto">
-      <!-- Sistem Ștampile -->
-      <div class="glass-panel rounded-xl px-3.5 py-2 flex items-center gap-2 text-xs sm:text-sm">
-        <span class="text-[#e2c588] font-medium">Ștampile ale Rațiunii:</span>
-        <span id="stamp-counter" class="font-bold text-white">0 / 4</span>
-        <div class="flex gap-1 ml-1">
-          <span id="dot-1" class="w-2.5 h-2.5 rounded-full border border-[#c8a25d]"></span>
-          <span id="dot-2" class="w-2.5 h-2.5 rounded-full border border-[#c8a25d]"></span>
-          <span id="dot-3" class="w-2.5 h-2.5 rounded-full border border-[#c8a25d]"></span>
-          <span id="dot-4" class="w-2.5 h-2.5 rounded-full border border-[#c8a25d]"></span>
-        </div>
-      </div>
-      <!-- Buton rapid detalii cameră -->
-      <button id="btn-read-room" class="glass-panel rounded-xl px-3.5 py-2 text-xs sm:text-sm text-[#e2c588] hover:bg-[#c8a25d] hover:text-[#12151c] font-medium transition">
-        Citește panoul / Detalii
-      </button>
-    </div>
-  </header>
-
-  <!-- HINT CONTROALE & SUBSOL DISCRET -->
-  <div class="fixed bottom-20 left-1/2 -translate-x-1/2 z-10 pointer-events-none hidden md:flex flex-col items-center gap-1">
-    <div class="px-3.5 py-1 rounded-full bg-black/50 text-[#d6ccb8] text-[11px] border border-white/10">
-      W A S D / Săgeți: deplasare • Click &amp; drag: privește în jur • Click pe tablou: citește fișa
-    </div>
-    <div class="px-3 py-0.5 rounded-full bg-black/40 text-[#e2c588]/90 text-[10px] border border-[#c8a25d]/20">
-      Realizat de: Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela
-    </div>
+<!-- MODAL QUIZ (CAMERA 5) -->
+<div id="quiz-modal" class="hidden fixed inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+  <div class="glass max-w-xl w-full rounded-2xl p-6 md:p-7 max-h-[88vh] overflow-y-auto custom-scroll relative">
+    <button id="close-quiz" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#c9a24d]/40 hover:bg-[#c9a24d]/20 cursor-pointer">✕</button>
+    <p class="text-xs uppercase tracking-[0.2em] text-[#d8b464] mb-1">Camera 5 • Testul Curierului</p>
+    <h2 class="font-serif text-2xl font-bold mb-4">Provocarea Rațiunii</h2>
+    <div id="quiz-container" class="space-y-4"></div>
+    <div id="quiz-result" class="hidden mt-5 p-4 rounded-xl bg-[#c9a24d]/15 border border-[#c9a24d]/40 text-sm"></div>
   </div>
+</div>
 
-  <!-- BARA DE NAVIGARE FIXĂ (JOS) -->
-  <nav class="fixed bottom-3 left-3 right-3 z-20 flex justify-center pointer-events-none">
-    <div class="glass-panel rounded-2xl p-1.5 flex flex-wrap justify-center gap-1.5 pointer-events-auto max-w-5xl">
-      <button onclick="teleportTo(0)" data-room-btn="0" class="nav-btn active px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        Intrare / Hartă
-      </button>
-      <button onclick="teleportTo(1)" data-room-btn="1" class="nav-btn px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        1. Context
-      </button>
-      <button onclick="teleportTo(2)" data-room-btn="2" class="nav-btn px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        2. European
-      </button>
-      <button onclick="teleportTo(3)" data-room-btn="3" class="nav-btn px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        3. Școala Ardeleană
-      </button>
-      <button onclick="teleportTo(4)" data-room-btn="4" class="nav-btn px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        4. Țiganiada ★
-      </button>
-      <button onclick="teleportTo(5)" data-room-btn="5" class="nav-btn px-3 py-2 rounded-xl border border-transparent text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d]/60">
-        5. Provocare &amp; Surse
-      </button>
+<!-- MODAL SURSE & CREDITE -->
+<div id="sources-modal" class="hidden fixed inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+  <div class="glass max-w-xl w-full rounded-2xl p-6 max-h-[85vh] overflow-y-auto custom-scroll relative">
+    <button id="close-sources" class="absolute top-4 right-4 w-8 h-8 rounded-full border border-[#c9a24d]/40 hover:bg-[#c9a24d]/20 cursor-pointer">✕</button>
+    <p class="text-xs uppercase tracking-[0.2em] text-[#d8b464] mb-1">Documentație & Echipă</p>
+    <h2 class="font-serif text-2xl font-bold mb-3">Surse & Credite</h2>
+    <div class="p-3.5 rounded-xl bg-[#c9a24d]/12 border border-[#c9a24d]/35 text-sm mb-4">
+      <strong class="text-[#e0be6f]">Proiect realizat de:</strong><br>
+      Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela
     </div>
-  </nav>
-
-  <!-- MODAL 2D PENTRU CITIREA PANOULUI -->
-  <div id="exhibit-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 sm:p-8 max-h-[88vh] overflow-y-auto relative">
-      <button onclick="closeExhibitModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full border border-[#c8a25d]/40 text-[#e2c588] hover:bg-[#c8a25d] hover:text-[#12151c] transition text-lg">×</button>
-      <div id="modal-tag" class="text-[11px] uppercase tracking-widest text-[#e2c588] mb-1"></div>
-      <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-bold text-[#f4efe6] mb-4 pr-8"></h2>
-      <div id="modal-body" class="text-sm sm:text-base text-[#d6ccb8] leading-relaxed space-y-3 mb-5"></div>
-      <div class="p-4 rounded-xl bg-[#c8a25d]/10 border-l-4 border-[#c8a25d]">
-        <div class="text-xs uppercase tracking-wider text-[#e2c588] font-semibold mb-1">Ce vezi și de ce contează</div>
-        <p id="modal-why" class="text-xs sm:text-sm text-[#f4efe6] leading-relaxed"></p>
-      </div>
-      <div class="mt-6 flex justify-end gap-2">
-        <button id="modal-quiz-shortcut" onclick="openQuizModal(); closeExhibitModal();" class="hidden px-4 py-2 rounded-xl bg-[#c8a25d] text-[#12151c] font-semibold text-sm hover:bg-[#e2c588] transition">
-          Deschide Quiz-ul Interactiv
-        </button>
-        <button onclick="closeExhibitModal()" class="px-5 py-2 rounded-xl border border-[#c8a25d]/50 text-[#e2c588] text-sm hover:bg-[#c8a25d]/15 transition">
-          Înapoi în muzeul 3D
-        </button>
-      </div>
-    </div>
+    <h3 class="font-semibold text-[#e0be6f] text-sm mb-2">Bibliografie selectivă</h3>
+    <ul class="list-disc pl-5 space-y-1.5 text-xs md:text-sm text-[#e0d7c7]">
+      <li>Ion Budai-Deleanu, <em>Țiganiada sau Tabăra țiganilor</em> (ediție școlară / critică).</li>
+      <li>Manual de Limba și literatura română, clasa a XI-a (profil real).</li>
+      <li>Voltaire, <em>Scrisori filozofice</em>; Montesquieu, <em>Despre spiritul legilor</em>; J.-J. Rousseau, <em>Contractul social</em>.</li>
+      <li>Sinteze privind Școala Ardeleană (Samuil Micu, Gheorghe Șincai, Petru Maior).</li>
+      <li>Resurse grafice 3D: Three.js (r128), geometrii și texturi procedurale generate pe <code>CanvasTexture</code>.</li>
+    </ul>
   </div>
+</div>
 
-  <!-- MODAL QUIZ (CAMERA 5) -->
-  <div id="quiz-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 modal-backdrop">
-    <div class="glass-panel max-w-2xl w-full rounded-2xl p-6 sm:p-8 max-h-[88vh] overflow-y-auto relative">
-      <button onclick="closeQuizModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full border border-[#c8a25d]/40 text-[#e2c588] hover:bg-[#c8a25d] hover:text-[#12151c] transition text-lg">×</button>
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pr-8">
-        <div>
-          <div class="text-[11px] uppercase tracking-widest text-[#e2c588]">Camera 5 • Explorare activă</div>
-          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#f4efe6]">Quiz-ul Curierului Luminilor</h2>
-        </div>
-        <span id="quiz-score" class="px-3 py-1 rounded-full bg-[#1a1f29] border border-[#c8a25d] text-xs font-semibold text-[#e2c588]">Scor: 0 / 4</span>
-      </div>
-      <div id="quiz-container" class="space-y-4"></div>
-      <div class="mt-6 flex justify-end">
-        <button onclick="closeQuizModal()" class="px-5 py-2 rounded-xl bg-[#c8a25d] text-[#12151c] font-semibold text-sm hover:bg-[#e2c588] transition">
-          Înapoi în galerie
-        </button>
+<script>
+/* ===================== DATELE MUZEULUI (CONFORM BAREMULUI) ===================== */
+const ROOMS = {
+  hol: { name: "Holul de Intrare • Hartă", pos: [0, 1.75, 11], target: [0, 1.75, 0] },
+  c1:  { name: "Camera 1 • Zorii Rațiunii", pos: [-11, 1.75, 4], target: [-15, 2.2, -5] },
+  c2:  { name: "Camera 2 • Iluminismul European", pos: [0, 1.75, -10], target: [0, 2.2, -19] },
+  c3:  { name: "Camera 3 • Școala Ardeleană", pos: [11, 1.75, 4], target: [15, 2.2, -5] },
+  c4:  { name: "Camera 4 • „Țiganiada” și Ion Budai-Deleanu", pos: [-11, 1.75, -10], target: [-16, 2.2, -19] },
+  c5:  { name: "Camera 5 • Cabinetul de Curiozități & Test", pos: [11, 1.75, -10], target: [16, 2.2, -19] }
+};
+
+const EXHIBITS = [
+  {
+    id: "harta",
+    kicker: "Ghid de orientare",
+    title: "Harta Muzeului – Dosarul Luminilor",
+    lines: [
+      "• Camera 1: Zorii Rațiunii (Context & Idei)",
+      "• Camera 2: Salonul European (Voltaire, Montesquieu, Rousseau)",
+      "• Camera 3: Tiparnița din Ardeal (Școala Ardeleană)",
+      "• Camera 4: „Țiganiada” și Ion Budai-Deleanu (Obligatorie)",
+      "• Camera 5: Provocarea Rațiunii (Quiz) & Surse"
+    ],
+    html: `<p>Bine ai venit! Acest muzeu urmărește traseul ideilor iluministe din Europa până în spațiul românesc.</p>
+           <ul class="list-disc pl-5 space-y-1">
+             <li><strong>Camera 1 – Stânga față:</strong> contextul istoric și ideile de bază ale curentului.</li>
+             <li><strong>Camera 2 – Centru spate:</strong> marii gânditori europeni și operele lor.</li>
+             <li><strong>Camera 3 – Dreapta față:</strong> Școala Ardeleană și lupta pentru cultură.</li>
+             <li><strong>Camera 4 – Stânga spate:</strong> Ion Budai-Deleanu și epopeea <em>Țiganiada</em>.</li>
+             <li><strong>Camera 5 – Dreapta spate:</strong> testul final și bibliografia.</li>
+           </ul>`,
+    why: "De ce este important: oferă vizitatorului orientare clară și posibilitatea de a reveni oricând la punctul de plecare.",
+    pos: [0, 2.6, 2.8], rotY: 0, w: 4.8, h: 2.7, bg: "#1b2432"
+  },
+  {
+    id: "credite",
+    kicker: "Echipa de proiect",
+    title: "Realizatori",
+    lines: [
+      "Carp Ion Marin",
+      "Cricol Nicoleta",
+      "Nicula Mădălina",
+      "Spînu Ana-Daniela"
+    ],
+    html: `<p>Acest muzeu digital 3D a fost conceput și realizat pentru disciplina <strong>Limba și literatura română</strong> (clasa a XI-a real) de:</p>
+           <ul class="list-disc pl-5 space-y-1 font-medium text-[#ffe39f]">
+             <li>Carp Ion Marin</li>
+             <li>Cricol Nicoleta</li>
+             <li>Nicula Mădălina</li>
+             <li>Spînu Ana-Daniela</li>
+           </ul>`,
+    why: "Plăcuță amplasată lateral, pentru a nu bloca vederea spre Harta Muzeului.",
+    pos: [6.4, 2.5, 6.2], rotY: -Math.PI / 2, w: 3.1, h: 1.9, bg: "#231e18"
+  },
+  {
+    id: "c1_context",
+    stampIdx: 0,
+    kicker: "Camera 1 • Zorii Rațiunii",
+    title: "Contextul apariției și ideile iluministe",
+    lines: [
+      "Secolul al XVIII-lea — Secolul Luminilor",
+      "• Criza absolutismului și a dogmelor medievale",
+      "• Rolul rațiunii și al științei (enciclopedii, presă)",
+      "• Idei: libertatea gândirii, toleranța, separația puterilor"
+    ],
+    html: `<p>Iluminismul apare în secolul al XVIII-lea ca o reacție față de absolutismul monarhic, privilegiile feudale și autoritatea necontestată a dogmei.</p>
+           <p><strong>Două idei fundamentale:</strong></p>
+           <ul class="list-disc pl-5 space-y-1">
+             <li><strong>Autonomia rațiunii:</strong> omul trebuie să judece lumea prin propria minte și prin dovezi științifice, nu prin superstiții.</li>
+             <li><strong>Libertatea și egalitatea în drepturi:</strong> legea trebuie să fie deasupra privilegiilor, iar statul să se bazeze pe un contract social și pe toleranță.</li>
+           </ul>`,
+    why: "Acest exponat explică de ce sec. al XVIII-lea a fost numit „Epoca Luminilor” și stabilește reperele pentru celelalte săli.",
+    pos: [-15.2, 2.5, -2.5], rotY: Math.PI / 2, w: 4.4, h: 2.5, bg: "#1c2836"
+  },
+  {
+    id: "c2_euro",
+    stampIdx: 1,
+    kicker: "Camera 2 • Salonul European",
+    title: "Reprezentanți europeni și opere",
+    lines: [
+      "• Voltaire — toleranță & critică socială (Candid)",
+      "• Montesquieu — separația puterilor în stat",
+      "• J.-J. Rousseau — Contractul social",
+      "• Diderot & d'Alembert — Enciclopedia"
+    ],
+    html: `<ul class="list-disc pl-5 space-y-2">
+             <li><strong>Voltaire</strong> (<em>Scrisori filozofice</em>, <em>Candid</em>): apără libertatea de exprimare și combate fanatismul religios și abuzul.</li>
+             <li><strong>Montesquieu</strong> (<em>Despre spiritul legilor</em>): propune separarea puterilor în stat (legislativă, executivă, judecătorească).</li>
+             <li><strong>Jean-Jacques Rousseau</strong> (<em>Contractul social</em>): susține că suveranitatea aparține poporului, nu monarhului absolut.</li>
+             <li><strong>Denis Diderot</strong> (<em>Enciclopedia</em>): strânge cunoașterea epocii pentru a o face accesibilă publicului larg.</li>
+           </ul>`,
+    why: "Ilustrează diversitatea ideilor europene care au inspirat și cărturarii români.",
+    pos: [0, 2.5, -18.2], rotY: 0, w: 4.8, h: 2.6, bg: "#272030"
+  },
+  {
+    id: "c3_ardeal",
+    stampIdx: 2,
+    kicker: "Camera 3 • Tiparnița din Ardeal",
+    title: "Școala Ardeleană în Iluminismul românesc",
+    lines: [
+      "• Samuil Micu, Gheorghe Șincai, Petru Maior",
+      "• Apărarea latinității și a continuității românilor",
+      "• Școli românești, manuale, dicționare, alfabet latin",
+      "• Supplex Libellus Valachorum (1791)"
+    ],
+    html: `<p>În Transilvania, Iluminismul a luat o formă specifică prin <strong>Școala Ardeleană</strong>, care a unit idealurile culturale (școală, carte, alfabetizare) cu lupta pentru drepturi politice.</p>
+           <ul class="list-disc pl-5 space-y-1.5">
+             <li><strong>Samuil Micu & Gheorghe Șincai:</strong> <em>Elementa linguae daco-romanae sive valachicae</em> (gramatică și argumente filologice).</li>
+             <li><strong>Gheorghe Șincai:</strong> a înființat sute de școli românești și a scris <em>Hronica românilor</em>.</li>
+             <li><strong>Petru Maior:</strong> <em>Istoria pentru începutul românilor în Dachia</em> și contribuții la <em>Lexiconul de la Buda</em>.</li>
+           </ul>`,
+    why: "Arată cum ideile iluministe au devenit în spațiul românesc un program național de emancipare prin educație.",
+    pos: [15.2, 2.5, -2.5], rotY: -Math.PI / 2, w: 4.4, h: 2.5, bg: "#202d25"
+  },
+  {
+    id: "c4_autor",
+    kicker: "Camera 4 • Camera Obligatorie",
+    title: "Ion Budai-Deleanu & Școala Ardeleană",
+    lines: [
+      "Cărturar iluminist, jurist, lingvist și scriitor (1760–1820)",
+      "• Colaborator apropiat al ideilor Școlii Ardelene",
+      "• Combină erudiția luministă cu ironia și satira"
+    ],
+    html: `<p><strong>Ion Budai-Deleanu</strong> (1760–1820) a fost un cărturar cu studii la Viena, jurist, filolog și scriitor de anvergură europeană.</p>
+           <p>Legătura lui cu <strong>Școala Ardeleană</strong> este evidentă în interesul pentru limbă, istorie și educarea poporului, însă se distinge prin spiritul său critic și ironic: nu idealizează orbește trecutul sau eroii, ci expune slăbiciunile umane și politice cu umor lucid.</p>`,
+    why: "Clarifică identitatea autorului și poziția lui originală în cadrul Iluminismului românesc.",
+    pos: [-15.2, 2.5, -15.5], rotY: Math.PI / 2, w: 4.2, h: 2.4, bg: "#31231b"
+  },
+  {
+    id: "c4_opera",
+    stampIdx: 3,
+    kicker: "Camera 4 • „Țiganiada”",
+    title: "Specia, subiectul & 2 aspecte iluministe",
+    lines: [
+      "Specia: epopee eroicomică (tragicomică)",
+      "1. Critica superstiției și a ignoranței",
+      "2. Dezbaterea despre lege și forma de guvernământ",
+      "Exemplu: disputa politică din tabără (Cântul X–XI)"
+    ],
+    html: `<p><strong>Specia literară:</strong> epopee eroicomică (satirică, în 12 cânturi). <strong>Subiectul:</strong> Vlad Țepeș le oferă țiganilor un pământ unde să se așeze și să se apere, dar comunitatea e măcinată de certuri, superstiții și dezordine politică, deși are și momente de curaj comic (parodia războiului și a eroismului).</p>
+           <p><strong>Două aspecte iluministe + exemplu concret:</strong></p>
+           <ol class="list-decimal pl-5 space-y-2">
+             <li><strong>Reflecția asupra formei de guvernământ și a legii:</strong> în tabăra țiganilor are loc o dezbatere aprinsă (Cânturile X–XI) despre monarhie, republică și democrație — Slobozan și alți oratori cântăresc avantajele și pericolele fiecărui sistem, ceea ce reflectă direct preocupările lui Montesquieu și Rousseau.</li>
+             <li><strong>Critica superstițiilor și a ignoranței:</strong> autorul ironizează teama irațională și credulitatea (de pildă, scenele comice legate de diavoli, fantome și spaima nefondată din tabără), promovând rațiunea în locul prejudecăților.</li>
+           </ol>`,
+    why: "Îndeplinește integral cerința de 6 puncte din barem pentru camera obligatorie „Țiganiada”.",
+    pos: [-11.5, 2.5, -18.2], rotY: 0, w: 4.5, h: 2.6, bg: "#3a251c"
+  },
+  {
+    id: "c5_quiz",
+    isQuiz: true,
+    kicker: "Camera 5 • Interactiv",
+    title: "Provocarea Rațiunii (Quiz)",
+    lines: [
+      "Apasă pe acest panou pentru a deschide",
+      "testul rapid de 4 întrebări și a verifica",
+      "ce ai reținut din fiecare cameră!"
+    ],
+    html: "",
+    why: "Oferă vizitatorului o experiență activă de învățare.",
+    pos: [14.0, 2.5, -16.0], rotY: -Math.PI / 4, w: 4.1, h: 2.4, bg: "#1d2a2f"
+  }
+];
+
+const QUIZ = [
+  { q: "1. Care este ideea centrală a Iluminismului?", opts: ["Supremația rațiunii și a științei", "Întoarcerea la dogmele medievale", "Izolarea totală de educație"], ok: 0 },
+  { q: "2. Cine a propus teoria separației puterilor în stat?", opts: ["Montesquieu", "Ion Budai-Deleanu", "Homer"], ok: 0 },
+  { q: "3. Care este specia literară a operei „Țiganiada”?", opts: ["Nuvelă psihologică", "Epopee eroicomică", "Baladă populară"], ok: 1 },
+  { q: "4. Ce dezbatere iluministă apare în „Țiganiada” (Cânturile X–XI)?", opts: ["Cea mai bună formă de guvernământ", "Cum se construiește o piramidă", "Regulile turnirurilor medievale"], ok: 0 }
+];
+
+/* ===================== INIȚIALIZARE THREE.JS ===================== */
+const container = document.getElementById("canvas-container");
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f131b);
+scene.fog = new THREE.FogExp2(0x0f131b, 0.017);
+
+const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(0, 1.75, 11);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+container.appendChild(renderer.domElement);
+
+// Lumini
+scene.add(new THREE.AmbientLight(0xfff4df, 0.58));
+const mainLight = new THREE.DirectionalLight(0xffe9c2, 0.65);
+mainLight.position.set(6, 14, 10);
+scene.add(mainLight);
+
+// Textură procedurală parchet / dale de muzeu
+function createFloorTexture() {
+  const c = document.createElement("canvas");
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#26221e";
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) {
+    for (let x = 0; x < 512; x += 64) {
+      ctx.fillStyle = ((x / 64 + y / 64) % 2 === 0) ? "#2d2823" : "#221e1a";
+      ctx.fillRect(x, y, 64, 64);
+      ctx.strokeStyle = "rgba(201,162,77,0.08)";
+      ctx.strokeRect(x, y, 64, 64);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(14, 14);
+  return tex;
+}
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(46, 46),
+  new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.72, metalness: 0.08 })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+// Tavan casetat
+const ceiling = new THREE.Mesh(
+  new THREE.PlaneGeometry(46, 46),
+  new THREE.MeshStandardMaterial({ color: 0x161a22, roughness: 0.9 })
+);
+ceiling.rotation.x = Math.PI / 2;
+ceiling.position.y = 5.6;
+scene.add(ceiling);
+
+// Materiale comune
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x2c303a, roughness: 0.85 });
+const trimMat = new THREE.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.7 });
+const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a24d, roughness: 0.3, metalness: 0.82 });
+const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.65 });
+const glassMat = new THREE.MeshStandardMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.2, roughness: 0.1, metalness: 0.1 });
+
+// Perete cu plintă și cornișă
+function addWall(w, h, d, x, z, ry = 0) {
+  const g = new THREE.Group();
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wallMat);
+  wall.position.y = h / 2;
+  g.add(wall);
+  const baseboard = new THREE.Mesh(new THREE.BoxGeometry(w + 0.05, 0.28, d + 0.08), trimMat);
+  baseboard.position.y = 0.14;
+  g.add(baseboard);
+  const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.22, d + 0.1), goldMat);
+  cornice.position.y = h - 0.11;
+  g.add(cornice);
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  scene.add(g);
+}
+
+// Pereți exteriori
+addWall(40, 5.6, 0.45, 0, -20);
+addWall(40, 5.6, 0.45, 0, 15);
+addWall(35, 5.6, 0.45, -18, -2.5, Math.PI / 2);
+addWall(35, 5.6, 0.45, 18, -2.5, Math.PI / 2);
+
+// Pereți despărțitori (cu deschideri largi între camere)
+addWall(6.5, 5.6, 0.35, -12, -8);
+addWall(6.5, 5.6, 0.35, 12, -8);
+addWall(8, 5.6, 0.35, -7, 3, Math.PI / 2);
+addWall(8, 5.6, 0.35, 7, 3, Math.PI / 2);
+
+// Coloane decorative în hol
+function addColumn(x, z) {
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 5.6, 16), new THREE.MeshStandardMaterial({ color: 0x3b3f48, roughness: 0.6 }));
+  col.position.set(x, 2.8, z);
+  scene.add(col);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.28, 0.95), goldMat);
+  base.position.set(x, 0.14, z);
+  scene.add(base);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.25, 0.95), goldMat);
+  cap.position.set(x, 5.45, z);
+  scene.add(cap);
+}
+addColumn(-5.5, 6.5);
+addColumn(5.5, 6.5);
+addColumn(-5.5, -5.5);
+addColumn(5.5, -5.5);
+
+// Bănci de muzeu
+function addBench(x, z, ry = 0) {
+  const g = new THREE.Group();
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.18, 0.9), woodMat);
+  seat.position.y = 0.55;
+  g.add(seat);
+  const legGeo = new THREE.BoxGeometry(0.14, 0.52, 0.72);
+  const legL = new THREE.Mesh(legGeo, trimMat); legL.position.set(-1.1, 0.26, 0); g.add(legL);
+  const legR = new THREE.Mesh(legGeo, trimMat); legR.position.set(1.1, 0.26, 0); g.add(legR);
+  g.position.set(x, 0, z);
+  g.rotation.y = ry;
+  scene.add(g);
+}
+addBench(0, -13.5, 0);
+addBench(-12, -13.5, 0);
+addBench(12, -2, Math.PI / 2);
+
+// Vitrine de sticlă cu obiecte 3D simbolice
+function addDisplayCase(x, z, type) {
+  const g = new THREE.Group();
+  const pedestal = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.05, 1.2), trimMat);
+  pedestal.position.y = 0.525; g.add(pedestal);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(1.28, 0.06, 1.28), goldMat);
+  rim.position.y = 1.06; g.add(rim);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.1, 1.05), glassMat);
+  glass.position.y = 1.63; g.add(glass);
+
+  if (type === "globe") {
+    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.32, 18, 18), new THREE.MeshStandardMaterial({ color: 0x3b6e8c, roughness: 0.45 }));
+    sphere.position.y = 1.55; g.add(sphere);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.025, 8, 24), goldMat);
+    ring.position.y = 1.55; ring.rotation.z = 0.4; g.add(ring);
+  } else if (type === "books") {
+    const b1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.12, 0.4), new THREE.MeshStandardMaterial({ color: 0x6b2c2c }));
+    b1.position.y = 1.15; g.add(b1);
+    const b2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.1, 0.36), new THREE.MeshStandardMaterial({ color: 0x2c4a3e }));
+    b2.position.y = 1.26; b2.rotation.y = 0.25; g.add(b2);
+  } else if (type === "manuscript") {
+    const page = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.06, 0.46), new THREE.MeshStandardMaterial({ color: 0xefe2c1 }));
+    page.position.y = 1.2; page.rotation.x = 0.25; g.add(page);
+    const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), new THREE.MeshStandardMaterial({ color: 0x9b2226 }));
+    seal.position.set(0.2, 1.24, 0.12); g.add(seal);
+  }
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+addDisplayCase(-12, -2.5, "globe");      // Camera 1
+addDisplayCase(0, -15.5, "books");       // Camera 2 (Enciclopedia)
+addDisplayCase(12, -4.2, "books");       // Camera 3 (Școala Ardeleană)
+addDisplayCase(-11.5, -15.6, "manuscript"); // Camera 4 (Țiganiada)
+
+// Stâlpi cu cordoane aurii în fața hărții
+function addRopeBarrier(x, z) {
+  const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.95, 10), goldMat);
+  postL.position.set(x - 1.6, 0.475, z); scene.add(postL);
+  const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.95, 10), goldMat);
+  postR.position.set(x + 1.6, 0.475, z); scene.add(postR);
+  const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x7a1c1c, roughness: 0.7 }));
+  rope.rotation.z = Math.PI / 2; rope.position.set(x, 0.78, z); scene.add(rope);
+}
+addRopeBarrier(0, 4.1);
+
+// Generator texturi pentru tablouri/panouri
+function makePanelTexture(ex) {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 576;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = ex.bg || "#1f2735";
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.strokeStyle = "#c9a24d";
+  ctx.lineWidth = 10;
+  ctx.strokeRect(18, 18, c.width - 36, c.height - 36);
+
+  ctx.fillStyle = "#d8b464";
+  ctx.font = "600 26px Inter, sans-serif";
+  ctx.fillText(ex.kicker.toUpperCase(), 58, 78);
+
+  ctx.fillStyle = "#f7f1e3";
+  ctx.font = "700 46px Georgia, serif";
+  ctx.fillText(ex.title, 58, 138);
+
+  ctx.fillStyle = "#e6ddcd";
+  ctx.font = "400 28px Inter, sans-serif";
+  ex.lines.forEach((line, i) => ctx.fillText(line, 58, 225 + i * 54));
+
+  ctx.fillStyle = "#d8b464";
+  ctx.font = "600 22px Inter, sans-serif";
+  ctx.fillText("Clic pentru a citi panoul complet →", 58, c.height - 52);
+
+  return new THREE.CanvasTexture(c);
+}
+
+const clickablePanels = [];
+EXHIBITS.forEach(ex => {
+  const group = new THREE.Group();
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(ex.w + 0.24, ex.h + 0.24, 0.14), goldMat);
+  group.add(frame);
+
+  const face = new THREE.Mesh(
+    new THREE.PlaneGeometry(ex.w, ex.h),
+    new THREE.MeshBasicMaterial({ map: makePanelTexture(ex) })
+  );
+  face.position.z = 0.08;
+  face.userData.exhibit = ex;
+  group.add(face);
+  clickablePanels.push(face);
+
+  // Spot luminos discret pe fiecare tablou
+  const lamp = new THREE.PointLight(0xffe6b8, 0.55, 7);
+  lamp.position.set(0, ex.h * 0.6, 1.3);
+  group.add(lamp);
+
+  group.position.set(ex.pos[0], ex.pos[1], ex.pos[2]);
+  group.rotation.y = ex.rotY;
+  scene.add(group);
+});
+
+/* ===================== CONTROALE & MIȘCARE ===================== */
+let yaw = 0, pitch = 0, isDragging = false, prevX = 0, prevY = 0;
+let dragMoved = false;
+const keys = {};
+let moveTarget = null;
+
+window.addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; moveTarget = null; });
+window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  isDragging = true; dragMoved = false; prevX = e.clientX; prevY = e.clientY;
+});
+window.addEventListener("pointermove", e => {
+  if (!isDragging) return;
+  const dx = e.clientX - prevX, dy = e.clientY - prevY;
+  if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+  yaw -= dx * 0.004;
+  pitch = Math.max(-0.45, Math.min(0.45, pitch - dy * 0.0035));
+  prevX = e.clientX; prevY = e.clientY;
+});
+window.addEventListener("pointerup", () => { isDragging = false; });
+
+// Click pe tablouri
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+renderer.domElement.addEventListener("click", e => {
+  if (dragMoved) return;
+  mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+  const hits = raycaster.intersectObjects(clickablePanels);
+  if (hits.length > 0) openExhibit(hits[0].object.userData.exhibit);
+});
+
+/* ===================== INTERFAȚĂ, ȘTAMPILE, QUIZ ===================== */
+const stamps = new Set();
+function updateStampsUI() {
+  document.getElementById("stamp-count").textContent = `${stamps.size} / 4`;
+  document.querySelectorAll("#stamp-dots span").forEach(dot => {
+    const idx = Number(dot.dataset.idx);
+    dot.style.background = stamps.has(idx) ? "#c9a24d" : "transparent";
+  });
+}
+
+let activeExhibit = null;
+function openExhibit(ex) {
+  if (ex.isQuiz) { openQuiz(); return; }
+  activeExhibit = ex;
+  document.getElementById("ex-kicker").textContent = ex.kicker;
+  document.getElementById("ex-title").textContent = ex.title;
+  document.getElementById("ex-body").innerHTML = ex.html;
+  document.getElementById("ex-why").innerHTML = `<strong>De ce contează:</strong> ${ex.why}`;
+  const btn = document.getElementById("ex-stamp-btn");
+  if (typeof ex.stampIdx === "number" && !stamps.has(ex.stampIdx)) {
+    btn.textContent = "Colectează Ștampila Rațiunii ✓";
+  } else {
+    btn.textContent = "Închide panoul";
+  }
+  const m = document.getElementById("exhibit-modal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+document.getElementById("close-exhibit").onclick = () => {
+  document.getElementById("exhibit-modal").classList.add("hidden");
+  document.getElementById("exhibit-modal").classList.remove("flex");
+};
+document.getElementById("ex-stamp-btn").onclick = () => {
+  if (activeExhibit && typeof activeExhibit.stampIdx === "number") {
+    stamps.add(activeExhibit.stampIdx);
+    updateStampsUI();
+  }
+  document.getElementById("exhibit-modal").classList.add("hidden");
+  document.getElementById("exhibit-modal").classList.remove("flex");
+};
+
+function openQuiz() {
+  const box = document.getElementById("quiz-container");
+  box.innerHTML = QUIZ.map((item, qi) => `
+    <div class="p-3.5 rounded-xl bg-black/30 border border-white/10">
+      <div class="font-medium text-sm mb-2">${item.q}</div>
+      <div class="space-y-1.5">
+        ${item.opts.map((o, oi) => `
+          <label class="flex items-center gap-2 text-xs md:text-sm cursor-pointer">
+            <input type="radio" name="q${qi}" value="${oi}" class="accent-[#c9a24d]">
+            <span>${o}</span>
+          </label>
+        `).join("")}
       </div>
     </div>
-  </div>
+  `).join("") + `<button id="submit-quiz" class="btn-gold w-full py-2.5 rounded-xl text-sm cursor-pointer">Verifică răspunsurile</button>`;
 
-  <script>
-    // =========================================================================
-    // 1. DATE CURATORIALE (CONFORM BAREMULUI DE 30 DE PUNCTE)
-    // =========================================================================
-    const ROOMS = [
-      {
-        id: 0,
-        name: "Holul de Intrare / Harta",
-        camPos: { x: 0, y: 2.3, z: 10 },
-        lookAt: { x: 0, y: 2.2, z: -2 },
-        defaultExhibit: "hol-harta"
-      },
-      {
-        id: 1,
-        name: "Camera 1 – Zorii Rațiunii",
-        camPos: { x: -13.5, y: 2.3, z: 4 },
-        lookAt: { x: -17, y: 2.3, z: -2 },
-        defaultExhibit: "c1-context"
-      },
-      {
-        id: 2,
-        name: "Camera 2 – Salonul European",
-        camPos: { x: 13.5, y: 2.3, z: 4 },
-        lookAt: { x: 17, y: 2.3, z: -2 },
-        defaultExhibit: "c2-voltaire"
-      },
-      {
-        id: 3,
-        name: "Camera 3 – Școala Ardeleană",
-        camPos: { x: -13.5, y: 2.3, z: -12 },
-        lookAt: { x: -17, y: 2.3, z: -18 },
-        defaultExhibit: "c3-scoala"
-      },
-      {
-        id: 4,
-        name: "Camera 4 – „Țiganiada” ★",
-        camPos: { x: 0, y: 2.3, z: -14 },
-        lookAt: { x: 0, y: 2.3, z: -24 },
-        defaultExhibit: "c4-aspecte"
-      },
-      {
-        id: 5,
-        name: "Camera 5 – Provocare & Surse",
-        camPos: { x: 13.5, y: 2.3, z: -12 },
-        lookAt: { x: 17, y: 2.3, z: -18 },
-        defaultExhibit: "c5-surse"
-      }
-    ];
-
-    const EXHIBITS = {
-      "hol-harta": {
-        tag: "Holul de Intrare • Ghidul Vizitatorului",
-        title: "Dosarul Luminilor – Harta Muzeului",
-        body: [
-          "Bine ai venit în Muzeul Digital 3D al Iluminismului! În rolul de Curier al Luminilor, misiunea ta este să vizitezi cele 5 săli tematice și să aduni cele 4 Ștampile ale Rațiunii (Camerele 1–4).",
-          "Traseul recomandat: Stânga-față (1. Zorii Rațiunii) → Dreapta-față (2. Salonul European) → Stânga-spate (3. Școala Ardeleană) → Centru-spate (4. „Țiganiada” – camera obligatorie) → Dreapta-spate (5. Provocare & Surse)."
-        ],
-        why: "Harta oferă orientare imediată în spațiul 3D și leagă logic apariția curentului european de Iluminismul românesc și de capodopera lui Ion Budai-Deleanu."
-      },
-      "c1-context": {
-        tag: "Camera 1 • Context istoric",
-        title: "Contextul apariției Iluminismului (sec. XVIII)",
-        body: [
-          "Iluminismul (numit și „Secolul Luminilor”) se dezvoltă în Europa secolului al XVIII-lea, pe fondul revoluției științifice din secolul anterior (Galilei, Newton, Descartes), al dezvoltării tiparului și al crizei monarhiilor absolute.",
-          "Gânditorii vremii contestă autoritatea oarbă a tradiției și cer ca societatea, legea și educația să fie reorganizate pe baze raționale."
-        ],
-        why: "Fără înțelegerea acestui context de criză și progres științific, nu se poate explica de ce ideea de „luminare” prin școală și carte devine centrală în epocă."
-      },
-      "c1-idei": {
-        tag: "Camera 1 • Idei fundamentale",
-        title: "Idei iluministe: Rațiune, Toleranță, Lege",
-        body: [
-          "1. Autonomia rațiunii („Sapere aude!” – „Îndrăznește să cunoști!”): fiecare om are dreptul și datoria de a gândi liber, fără să se lase condus de superstiții.",
-          "2. Toleranța și libertatea conștiinței: condamnarea fanatismului religios și respectul pentru opiniile diferite.",
-          "3. Contractul social și separația puterilor: puterea politică provine din acordul cetățenilor, iar puterile legislativă, executivă și judecătorească trebuie separate."
-        ],
-        why: "Aceste idei stau la baza democrației moderne, a constituțiilor și a drepturilor omului."
-      },
-      "c2-voltaire": {
-        tag: "Camera 2 • Salonul European",
-        title: "Voltaire & Montesquieu",
-        body: [
-          "Voltaire (1694–1778) – autor al operelor „Candide” și „Scrisori filozofice”. Prin ironie și satiră, a luptat împotriva intoleranței religioase, a abuzurilor și a prejudecăților.",
-          "Montesquieu (1689–1755) – în „Despre spiritul legilor”, a formulat teoria separației puterilor în stat pentru a preveni tirania."
-        ],
-        why: "Ei reprezintă două arme majore ale Iluminismului: satira critică și arhitectura juridică a statului modern."
-      },
-      "c2-rousseau": {
-        tag: "Camera 2 • Salonul European",
-        title: "Rousseau & Diderot (Enciclopedia)",
-        body: [
-          "Jean-Jacques Rousseau (1712–1778) – în „Contractul social” susține suveranitatea poporului, iar în „Emil” propune o educație naturală, centrată pe copil.",
-          "Denis Diderot (1713–1784) – împreună cu d’Alembert, coordonează monumentala „Enciclopedie” (începută în 1751), o sinteză a științelor, artelor și meseriilor."
-        ],
-        why: "Enciclopedia a democratizat cunoașterea și a pregătit schimbările politice din Europa (inclusiv Revoluția Franceză din 1789)."
-      },
-      "c3-scoala": {
-        tag: "Camera 3 • Iluminismul românesc",
-        title: "Școala Ardeleană și misiunea ei",
-        body: [
-          "În Transilvania secolului al XVIII-lea, Iluminismul capătă o dimensiune națională și civică: emanciparea românilor prin școală, tipar și conștiința originii latine.",
-          "Reprezentanți: Samuil Micu (prima gramatică tipărită cu litere latine, 1780), Gheorghe Șincai („Hronica românilor”, sute de școli sătești), Petru Maior („Istoria pentru începutul românilor în Dachia” și contribuție la „Lexiconul de la Buda”)."
-        ],
-        why: "Școala Ardeleană a oferit argumente istorice și lingvistice moderne pentru egalitatea în drepturi a românilor transilvăneni."
-      },
-      "c3-supplex": {
-        tag: "Camera 3 • Document esențial",
-        title: "Supplex Libellus Valachorum (1791)",
-        body: [
-          "Memoriu politic redactat colectiv și trimis împăratului Leopold al II-lea, prin care se cerea recunoașterea românilor ca națiune egală în drepturi în Transilvania și reprezentare în Dietă.",
-          "Argumentele sunt pur iluministe: vechimea istorică, majoritatea numerică și contribuția fiscală a populației."
-        ],
-        why: "Demonstrează trecerea de la ideile teoretice din cărți la acțiune politică concretă în numele dreptului natural."
-      },
-      "c4-autor": {
-        tag: "Camera 4 ★ Camera Obligatorie",
-        title: "Ion Budai-Deleanu & Specia literară",
-        body: [
-          "Ion Budai-Deleanu (1760–1820) a fost jurist, istoric, filolog și scriitor format la Viena, legat spiritual de idealurile Școlii Ardelene (încrederea în lege, educație și progres). Spre deosebire de tonul solemn al colegilor săi, el folosește ironia și satira.",
-          "Specia literară: „Țiganiada” este o epopee eroicomică (tragicomică) în 12 cânturi. Subiectul: Vlad Țepeș adună tabăra țiganilor spre Spăteni pentru a le da o țară proprie și a-i implica în lupta antiotomană. Se împletesc povestea de dragoste dintre Parpanghel și Romica, episoadele parodice și dezbaterile politice."
-        ],
-        why: "Este prima mare epopee cultă din literatura română și o sinteză strălucită între umor și gândirea politică iluministă."
-      },
-      "c4-aspecte": {
-        tag: "Camera 4 ★ Aspecte iluministe & Exemple din text",
-        title: "Două aspecte iluministe în „Țiganiada”",
-        body: [
-          "1. Critica superstițiilor și a clerului corupt: autorul ironizează bigotismul, credulitatea și naivitatea. Exemplu din text: episoadele cu draci, „fermecătorii” și isprăvile comice ale lui Parpanghel, dublate de comentariile satirice ale călugărilor/voci narative din notele de subsol (Mitru Perea, Idiotiseanul), care demontează superstiția prin rațiune.",
-          "2. Reflecția asupra formei de guvernământ și a legii: opera pune în discuție ce înseamnă o „rânduială” dreaptă. Exemplu din text: celebra dispută din adunarea taberei (cânturile X–XII), unde liderii propun republica, monarhia sau „democrația”, arătând că libertatea fără educație și legi degenerează rapid în haos și ceartă."
-        ],
-        why: "Aceste două direcții leagă direct capodopera de ideile lui Voltaire (satira superstiției) și Montesquieu/Rousseau (organizarea statului)."
-      },
-      "c5-quiz": {
-        tag: "Camera 5 • Activitate interactivă",
-        title: "Provocarea Curierului Luminilor",
-        body: [
-          "Testează-ți cunoștințele adunate în cele 4 săli printr-un scurt quiz de 4 întrebări cu feedback imediat.",
-          "Apasă butonul auriu de mai jos pentru a deschide fereastra quiz-ului!"
-        ],
-        why: "Asigură implicarea activă a vizitatorului, transformând vizita într-o experiență participativă.",
-        hasQuiz: true
-      },
-      "c5-surse": {
-        tag: "Camera 5 • Arhivă & Bibliografie",
-        title: "Surse, Bibliografie și Credite",
-        body: [
-          "• Realizat de: Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela.",
-          "• Manualul de Limba și literatura română, clasa a XI-a (capitolele Iluminism, Școala Ardeleană, Țiganiada).",
-          "• Ion Budai-Deleanu, „Țiganiada sau Tabăra țiganilor” (ediții critice școlare / Biblioteca pentru Toți).",
-          "• Sinteze istorice privind Iluminismul european (Voltaire, Montesquieu, Rousseau, Diderot) și Supplex Libellus Valachorum (1791).",
-          "• Grafică & Mediu 3D: realizate procedural în Three.js și CanvasTexture direct în acest fișier."
-        ],
-        why: "Respectă rigorile academice și indică transparent echipa de realizare, sursele informațiilor și ale elementelor vizuale."
-      }
-    };
-
-    const QUIZ = [
-      {
-        q: "1. Ce exprimă deviza iluministă „Sapere aude!”?",
-        opts: ["Supunere fără întrebări", "Îndrăznește să cunoști / să gândești liber", "Renunțarea la știință"],
-        ok: 1,
-        fb: "Corect! Deviza kantiană sintetizează autonomia rațiunii."
-      },
-      {
-        q: "2. Cine a propus separația puterilor în stat?",
-        opts: ["Montesquieu", "Petru Maior", "Parpanghel"],
-        ok: 0,
-        fb: "Exact! Teoria apare în „Despre spiritul legilor”."
-      },
-      {
-        q: "3. Ce a fost „Supplex Libellus Valachorum” (1791)?",
-        opts: ["O piesă de teatru", "Un memoriu politic pentru drepturile românilor din Transilvania", "Un roman de aventuri"],
-        ok: 1,
-        fb: "Foarte bine! Școala Ardeleană a folosit argumente istorice și iluministe."
-      },
-      {
-        q: "4. Ce specie literară este „Țiganiada”?",
-        opts: ["Epopee eroicomică / tragicomică", "Nuvelă realistă", "Elegie romantică"],
-        ok: 0,
-        fb: "Excelent! Prin forma eroicomică, Budai-Deleanu îmbină umorul cu satira politică."
-      }
-    ];
-
-    // =========================================================================
-    // 2. INIȚIALIZARE THREE.JS
-    // =========================================================================
-    const container = document.getElementById("canvas-container");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x11151d);
-    scene.fog = new THREE.Fog(0x11151d, 22, 52);
-
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-    camera.position.set(0, 2.3, 10);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = false;
-    container.appendChild(renderer.domElement);
-
-    // Lumini de galerie
-    const ambientLight = new THREE.AmbientLight(0xf6eedf, 0.72);
-    scene.add(ambientLight);
-
-    const hemiLight = new THREE.HemisphereLight(0xfff1d6, 0x1a1e27, 0.45);
-    scene.add(hemiLight);
-
-    const addGalleryLight = (x, y, z, color = 0xffdfa8, intensity = 0.85, dist = 20) => {
-      const l = new THREE.PointLight(color, intensity, dist);
-      l.position.set(x, y, z);
-      scene.add(l);
-    };
-    addGalleryLight(0, 5.2, 4, 0xffe4b5, 0.9, 22);
-    addGalleryLight(-14, 5.2, -1, 0xffe2ad, 0.85, 18);
-    addGalleryLight(14, 5.2, -1, 0xffe2ad, 0.85, 18);
-    addGalleryLight(-14, 5.2, -16, 0xffe2ad, 0.85, 18);
-    addGalleryLight(0, 5.2, -19, 0xffd28a, 1.15, 22); // Spot cald accentuat pt Țiganiada
-    addGalleryLight(14, 5.2, -16, 0xffe2ad, 0.85, 18);
-
-    // Materiale arhitecturale
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x2a3140, roughness: 0.9, metalness: 0.05 });
-    const accentWallMat = new THREE.MeshStandardMaterial({ color: 0x3b2628, roughness: 0.88, metalness: 0.05 }); // pt Camera 4
-    const ceilMat = new THREE.MeshStandardMaterial({ color: 0x171b24, roughness: 0.95 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xc8a25d, roughness: 0.35, metalness: 0.72 });
-
-    // Textură podea marmură/parchet închis
-    function createFloorTexture() {
-      const c = document.createElement("canvas");
-      c.width = 512; c.height = 512;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#181c24";
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = "rgba(200, 162, 93, 0.14)";
-      ctx.lineWidth = 3;
-      for (let i = 0; i <= 512; i += 128) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
-      }
-      const tex = new THREE.CanvasTexture(c);
-      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(10, 10);
-      return tex;
-    }
-
-    const floorGeo = new THREE.PlaneGeometry(52, 48);
-    const floorMat = new THREE.MeshStandardMaterial({ map: createFloorTexture(), roughness: 0.55, metalness: 0.12 });
-    const floor = new THREE.Mesh(floorGeo, floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.set(0, 0, -8);
-    scene.add(floor);
-
-    const ceil = new THREE.Mesh(floorGeo, ceilMat);
-    ceil.rotation.x = Math.PI / 2;
-    ceil.position.set(0, 6.2, -8);
-    scene.add(ceil);
-
-    // Helper pereți
-    function addWall(w, h, d, x, y, z, mat = wallMat) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      mesh.position.set(x, y, z);
-      scene.add(mesh);
-      return mesh;
-    }
-
-    // Pereți exteriori ai muzeului
-    addWall(48, 6.2, 0.6, 0, 3.1, 14);      // Sud (spate intrare)
-    addWall(48, 6.2, 0.6, 0, 3.1, -28);     // Nord (fundal Camera 4)
-    addWall(0.6, 6.2, 42, -22, 3.1, -7);    // Vest
-    addWall(0.6, 6.2, 42, 22, 3.1, -7);     // Est
-
-    // Pereți despărțitori pentru a delimita cele 5 săli lăsând deschideri largi spre galeria centrală
-    addWall(11, 6.2, 0.5, -16.5, 3.1, -9);  // Între Cam 1 și Cam 3
-    addWall(11, 6.2, 0.5, 16.5, 3.1, -9);   // Între Cam 2 și Cam 5
-    addWall(0.5, 6.2, 8, -7.5, 3.1, -24);   // Stânga Camerei 4
-    addWall(0.5, 6.2, 8, 7.5, 3.1, -24);    // Dreapta Camerei 4
-    // Perete de accent în spatele „Țiganiadei”
-    addWall(14.5, 6.2, 0.4, 0, 3.1, -27.5, accentWallMat);
-
-    // Plinte / Coloane decorative aurii-bronz
-    const colGeo = new THREE.CylinderGeometry(0.28, 0.34, 6.2, 16);
-    const colPositions = [
-      [-7.5, 3.1, 4], [7.5, 3.1, 4],
-      [-7.5, 3.1, -9], [7.5, 3.1, -9],
-      [-7.5, 3.1, -20], [7.5, 3.1, -20]
-    ];
-    colPositions.forEach(([x, y, z]) => {
-      const col = new THREE.Mesh(colGeo, goldMat);
-      col.position.set(x, y, z);
-      scene.add(col);
+  document.getElementById("quiz-result").classList.add("hidden");
+  document.getElementById("submit-quiz").onclick = () => {
+    let score = 0;
+    QUIZ.forEach((item, qi) => {
+      const sel = document.querySelector(`input[name="q${qi}"]:checked`);
+      if (sel && Number(sel.value) === item.ok) score++;
     });
+    const res = document.getElementById("quiz-result");
+    res.innerHTML = `Ai obținut <strong>${score} / ${QUIZ.length}</strong> puncte! ${score === QUIZ.length ? "Excelent, ai demonstrat spirit iluminist!" : "Mai poți vizita camerele 1–4 pentru a completa detaliile."}`;
+    res.classList.remove("hidden");
+  };
+  const m = document.getElementById("quiz-modal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+}
+document.getElementById("close-quiz").onclick = () => {
+  document.getElementById("quiz-modal").classList.add("hidden");
+  document.getElementById("quiz-modal").classList.remove("flex");
+};
 
-    // =========================================================================
-    // 3. GENERARE PANOURI 3D CU CANVASTEXTURE DE REZOLUȚIE MARE
-    // =========================================================================
-    const clickablePanels = [];
+document.getElementById("btn-sources").onclick = () => {
+  const m = document.getElementById("sources-modal");
+  m.classList.remove("hidden"); m.classList.add("flex");
+};
+document.getElementById("close-sources").onclick = () => {
+  document.getElementById("sources-modal").classList.add("hidden");
+  document.getElementById("sources-modal").classList.remove("flex");
+};
 
-    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(" ");
-      let line = "";
-      for (let n = 0; n < words.length; n++) {
-        const testLine = line + words[n] + " ";
-        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-          ctx.fillText(line.trim(), x, y);
-          line = words[n] + " ";
-          y += lineHeight;
-        } else {
-          line = testLine;
-        }
-      }
-      ctx.fillText(line.trim(), x, y);
-      return y + lineHeight;
-    }
+document.getElementById("btn-start").onclick = () => {
+  document.getElementById("welcome-overlay").style.display = "none";
+};
 
-    function createPanelTexture(tag, title, lines, accent = "#c8a25d") {
-      const c = document.createElement("canvas");
-      c.width = 1024;
-      c.height = 640;
-      const ctx = c.getContext("2d");
+// Navigare / Teleportare camere
+document.querySelectorAll(".nav-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav-pill").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const r = ROOMS[btn.dataset.room];
+    document.getElementById("room-label").textContent = r.name;
+    moveTarget = new THREE.Vector3(...r.pos);
+    const dir = new THREE.Vector3(...r.target).sub(moveTarget).normalize();
+    yaw = Math.atan2(-dir.x, -dir.z);
+    pitch = 0;
+  });
+});
 
-      // Fundal pergament închis elegant
-      const grad = ctx.createLinearGradient(0, 0, 1024, 640);
-      grad.addColorStop(0, "#1c212c");
-      grad.addColorStop(1, "#131720");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 1024, 640);
+/* ===================== BUCLA DE RANDARE ===================== */
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
 
-      // Chenar interior auriu
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 6;
-      ctx.strokeRect(24, 24, 976, 592);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(38, 38, 948, 564);
+  if (moveTarget) {
+    camera.position.lerp(moveTarget, 0.1);
+    if (camera.position.distanceTo(moveTarget) < 0.08) moveTarget = null;
+  } else {
+    const speed = 5.6 * dt;
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    if (keys["w"] || keys["arrowup"]) camera.position.addScaledVector(forward, speed);
+    if (keys["s"] || keys["arrowdown"]) camera.position.addScaledVector(forward, -speed);
+    if (keys["a"] || keys["arrowleft"]) camera.position.addScaledVector(right, -speed);
+    if (keys["d"] || keys["arrowright"]) camera.position.addScaledVector(right, speed);
+    camera.position.x = Math.max(-16.5, Math.min(16.5, camera.position.x));
+    camera.position.z = Math.max(-18.5, Math.min(13.5, camera.position.z));
+  }
 
-      // Tag
-      ctx.fillStyle = "#e2c588";
-      ctx.font = "600 22px Inter, sans-serif";
-      ctx.fillText(tag.toUpperCase(), 70, 96);
+  camera.rotation.order = "YXZ";
+  camera.rotation.y = yaw;
+  camera.rotation.x = pitch;
 
-      // Titlu
-      ctx.fillStyle = "#f4efe6";
-      ctx.font = "700 44px 'Playfair Display', Georgia, serif";
-      let y = wrapText(ctx, title, 70, 160, 880, 54);
+  renderer.render(scene, camera);
+}
+animate();
 
-      // Linie separatoare
-      ctx.fillStyle = accent;
-      ctx.fillRect(70, y - 16, 180, 4);
-      y += 28;
-
-      // Conținut text
-      ctx.fillStyle = "#dfd6c4";
-      ctx.font = "400 26px Inter, sans-serif";
-      lines.forEach(p => {
-        y = wrapText(ctx, p, 70, y, 880, 38) + 16;
-      });
-
-      // Subsol
-      ctx.fillStyle = "#c8a25d";
-      ctx.font = "500 20px Inter, sans-serif";
-      ctx.fillText("✦ Dă click pe acest panou pentru fișa completă", 70, 568);
-
-      const tex = new THREE.CanvasTexture(c);
-      tex.anisotropy = 4;
-      return tex;
-    }
-
-    function addExhibitPanel(exhibitId, tag, title, lines, x, y, z, rotY = 0, w = 5.8, h = 3.6, accent = "#c8a25d") {
-      const group = new THREE.Group();
-      group.position.set(x, y, z);
-      group.rotation.y = rotY;
-
-      // Ramă aurie-bronz
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, h + 0.34, 0.16), goldMat);
-      group.add(frame);
-
-      // Suprafață texturată
-      const mat = new THREE.MeshBasicMaterial({ map: createPanelTexture(tag, title, lines, accent) });
-      const plane = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-      plane.position.z = 0.09;
-      plane.userData = { exhibitId };
-      group.add(plane);
-
-      scene.add(group);
-      clickablePanels.push(plane);
-    }
-
-    // --- HOL DE INTRARE ---
-    addExhibitPanel(
-      "hol-harta",
-      "Holul Central • Dosarul Luminilor",
-      "Muzeul Digital 3D al Iluminismului",
-      [
-        "Bine ai venit! Ești Curierul Luminilor.",
-        "Vizitează cele 5 camere și adună cele 4 Ștampile ale Rațiunii (Camerele 1–4).",
-        "Stânga-față: Context & Idei  |  Dreapta-față: European",
-        "Stânga-spate: Șc. Ardeleană  |  Centru: Țiganiada ★  |  Dreapta-spate: Quiz"
-      ],
-      0, 2.7, -2.5, 0, 6.8, 4.0
-    );
-
-    // Plăcuță 3D de credite mutată pe partea dreaptă a Holului de intrare (lângă coloană, fără a bloca harta)
-    addExhibitPanel(
-      "hol-harta",
-      "Credite • Echipa de proiect",
-      "Realizat de:",
-      [
-        "• Carp Ion Marin",
-        "• Cricol Nicoleta",
-        "• Nicula Mădălina",
-        "• Spînu Ana-Daniela"
-      ],
-      6.4, 2.5, 4.0, -Math.PI / 2, 4.4, 2.6, "#e2c588"
-    );
-    addExhibitPanel(
-      "c1-idei",
-      "Camera 1 • Idei fundamentale",
-      "Autonomia rațiunii, Toleranță, Lege",
-      [
-        "• „Sapere aude!” – Îndrăznește să cunoști!",
-        "• Toleranța religioasă și libertatea conștiinței.",
-        "• Contractul social și separația puterilor în stat împotriva tiraniei."
-      ],
-      -15.5, 2.7, -8.6, 0
-    );
-
-    // --- CAMERA 2: SALONUL EUROPEAN ---
-    addExhibitPanel(
-      "c2-voltaire",
-      "Camera 2 • Salonul European",
-      "Voltaire & Montesquieu",
-      [
-        "• Voltaire („Candide”): satirizează fanatismul, intoleranța și abuzurile.",
-        "• Montesquieu („Despre spiritul legilor”): teoria separației puterilor în stat."
-      ],
-      21.5, 2.7, -1.5, -Math.PI / 2
-    );
-    addExhibitPanel(
-      "c2-rousseau",
-      "Camera 2 • Salonul European",
-      "Rousseau & Diderot (Enciclopedia)",
-      [
-        "• J.-J. Rousseau („Contractul social”, „Emil”): suveranitatea poporului și educația naturală.",
-        "• D. Diderot: „Enciclopedia” (1751) – democratizarea cunoașterii."
-      ],
-      15.5, 2.7, -8.6, 0
-    );
-
-    // --- CAMERA 3: ȘCOALA ARDELEANĂ ---
-    addExhibitPanel(
-      "c3-scoala",
-      "Camera 3 • Tiparnița din Ardeal",
-      "Școala Ardeleană",
-      [
-        "• Samuil Micu: gramatica tipărită cu litere latine.",
-        "• Gheorghe Șincai: „Hronica românilor” și sute de școli sătești.",
-        "• Petru Maior: „Istoria pentru începutul românilor în Dachia”."
-      ],
-      -21.5, 2.7, -18, Math.PI / 2
-    );
-    addExhibitPanel(
-      "c3-supplex",
-      "Camera 3 • Document politic",
-      "Supplex Libellus Valachorum (1791)",
-      [
-        "Memoriu adresat împăratului Leopold al II-lea pentru drepturi politice egale ale românilor din Transilvania.",
-        "Argumente iluministe: vechime, număr majoritar și contribuție fiscală."
-      ],
-      -15.5, 2.7, -9.4, Math.PI
-    );
-
-    // --- CAMERA 4: „ȚIGANIADA” ȘI ION BUDAI-DELEANU (OBLIGATORIE) ---
-    addExhibitPanel(
-      "c4-aspecte",
-      "Camera 4 ★ Camera Obligatorie",
-      "„Țiganiada” – Ion Budai-Deleanu",
-      [
-        "1. Critica superstițiilor și a clerului corupt (ex. scenele cu draci, „fermecătorii” și notele ironice).",
-        "2. Reflecția asupra formei de guvernământ (ex. disputa din tabără privind republica, monarhia și „rânduiala” dreaptă)."
-      ],
-      0, 2.8, -27.1, 0, 7.2, 4.2, "#e2c588"
-    );
-    addExhibitPanel(
-      "c4-autor",
-      "Camera 4 ★ Autor & Specie",
-      "Ion Budai-Deleanu & Subiectul",
-      [
-        "Jurist și filolog legat de Școala Ardeleană; îmbină iluminismul cu satira.",
-        "Epopee eroicomică (12 cânturi): tabăra lui Vlad Țepeș spre Spăteni, Parpanghel și Romica, disputa politică."
-      ],
-      -7.1, 2.7, -23, Math.PI / 2, 5.4, 3.4, "#e2c588"
-    );
-
-    // --- CAMERA 5: PROVOCARE & SURSE ---
-    addExhibitPanel(
-      "c5-quiz",
-      "Camera 5 • Explorare activă",
-      "Quiz: Provocarea Curierului",
-      [
-        "Dă click pe acest panou pentru a deschide quiz-ul interactiv cu 4 întrebări și feedback imediat!"
-      ],
-      21.5, 2.7, -18, -Math.PI / 2
-    );
-    addExhibitPanel(
-      "c5-surse",
-      "Camera 5 • Arhivă & Credite",
-      "Surse, Bibliografie & Echipa",
-      [
-        "• Realizat de: Carp Ion Marin, Cricol Nicoleta, Nicula Mădălina și Spînu Ana-Daniela.",
-        "• Manualul de Limba și literatura română, clasa a XI-a.",
-        "• Ion Budai-Deleanu, „Țiganiada”.",
-        "• Sinteze despre Iluminismul european și Școala Ardeleană."
-      ],
-      15.5, 2.7, -9.4, Math.PI
-    );
-
-    // =========================================================================
-    // 4. CONTROALE: WASD/SĂGEȚI + CLICK & DRAG + TELEPORTARE LINĂ + RAYCASTER
-    // =========================================================================
-    const keys = {};
-    let yaw = 0, pitch = 0;
-    let isDragging = false, dragMoved = false;
-    let prevX = 0, prevY = 0;
-    let teleportAnim = null;
-    let currentRoomId = 0;
-    const stamps = { 1: false, 2: false, 3: false, 4: false };
-
-    const raycaster = new THREE.Raycaster();
-    const mouse = new THREE.Vector2();
-
-    function applyCameraRotation() {
-      const euler = new THREE.Euler(pitch, yaw, 0, "YXZ");
-      camera.quaternion.setFromEuler(euler);
-    }
-
-    window.addEventListener("keydown", e => {
-      keys[e.code] = true;
-    });
-    window.addEventListener("keyup", e => {
-      keys[e.code] = false;
-    });
-
-    renderer.domElement.addEventListener("mousedown", e => {
-      isDragging = true;
-      dragMoved = false;
-      prevX = e.clientX;
-      prevY = e.clientY;
-    });
-    window.addEventListener("mousemove", e => {
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      yaw -= dx * 0.004;
-      pitch = Math.max(-0.65, Math.min(0.65, pitch - dy * 0.004));
-      applyCameraRotation();
-    });
-    window.addEventListener("mouseup", e => {
-      if (isDragging && !dragMoved) {
-        handlePanelClick(e);
-      }
-      isDragging = false;
-    });
-
-    function handlePanelClick(e) {
-      if (!document.getElementById("start-screen").classList.contains("hidden")) return;
-      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouse, camera);
-      const hits = raycaster.intersectObjects(clickablePanels);
-      if (hits.length > 0) {
-        const id = hits[0].object.userData.exhibitId;
-        if (id === "c5-quiz") openQuizModal();
-        else openExhibitModal(id);
-      }
-    }
-
-    function teleportTo(roomId) {
-      const room = ROOMS[roomId];
-      if (!room) return;
-      currentRoomId = roomId;
-
-      document.getElementById("current-room-label").textContent = room.name;
-      document.querySelectorAll("[data-room-btn]").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.roomBtn) === roomId);
-      });
-
-      // Calculează orientarea țintă
-      const targetPos = new THREE.Vector3(room.camPos.x, room.camPos.y, room.camPos.z);
-      const dir = new THREE.Vector3(
-        room.lookAt.x - room.camPos.x,
-        room.lookAt.y - room.camPos.y,
-        room.lookAt.z - room.camPos.z
-      ).normalize();
-      const targetYaw = Math.atan2(-dir.x, -dir.z);
-      const targetPitch = Math.asin(Math.max(-0.6, Math.min(0.6, dir.y)));
-
-      teleportAnim = {
-        startPos: camera.position.clone(),
-        endPos: targetPos,
-        startYaw: yaw,
-        endYaw: targetYaw,
-        startPitch: pitch,
-        endPitch: targetPitch,
-        progress: 0
-      };
-
-      // Acordă automat ștampila pentru camerele 1–4
-      if (roomId >= 1 && roomId <= 4 && !stamps[roomId]) {
-        stamps[roomId] = true;
-        const dot = document.getElementById(`dot-${roomId}`);
-        if (dot) dot.classList.add("bg-[#e2c588]", "border-[#e2c588]");
-        const total = Object.values(stamps).filter(Boolean).length;
-        document.getElementById("stamp-counter").textContent = `${total} / 4`;
-        showToast(`✦ Ștampila Rațiunii #${roomId} obținută (${total}/4)!`);
-      }
-    }
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3000);
-    }
-
-    // =========================================================================
-    // 5. MODALE 2D & QUIZ
-    // =========================================================================
-    function openExhibitModal(id) {
-      const ex = EXHIBITS[id];
-      if (!ex) return;
-      document.getElementById("modal-tag").textContent = ex.tag;
-      document.getElementById("modal-title").textContent = ex.title;
-      document.getElementById("modal-body").innerHTML = ex.body.map(p => `<p>${p}</p>`).join("");
-      document.getElementById("modal-why").textContent = ex.why;
-      document.getElementById("modal-quiz-shortcut").classList.toggle("hidden", !ex.hasQuiz);
-      const m = document.getElementById("exhibit-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
-
-    function closeExhibitModal() {
-      const m = document.getElementById("exhibit-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    document.getElementById("btn-read-room").addEventListener("click", () => {
-      const room = ROOMS[currentRoomId];
-      if (room) openExhibitModal(room.defaultExhibit);
-    });
-
-    document.getElementById("btn-enter").addEventListener("click", () => {
-      document.getElementById("start-screen").classList.add("hidden");
-    });
-
-    let qScore = 0;
-    const qDone = {};
-    function renderQuiz() {
-      const box = document.getElementById("quiz-container");
-      box.innerHTML = QUIZ.map((item, qi) => `
-        <div class="p-4 rounded-xl bg-[#151922] border border-[#c8a25d]/25">
-          <div class="text-sm font-medium text-[#f4efe6] mb-2.5">${item.q}</div>
-          <div class="space-y-2">
-            ${item.opts.map((opt, oi) => `
-              <button id="qb-${qi}-${oi}" onclick="answerQuiz(${qi}, ${oi})"
-                class="w-full text-left px-3 py-2 rounded-lg bg-[#222836] border border-[#c8a25d]/25 text-xs sm:text-sm text-[#f4efe6] hover:border-[#c8a25d] transition">
-                ${opt}
-              </button>
-            `).join("")}
-          </div>
-          <div id="qf-${qi}" class="hidden mt-2 text-xs leading-relaxed"></div>
-        </div>
-      `).join("");
-    }
-
-    function answerQuiz(qi, oi) {
-      if (qDone[qi] !== undefined) return;
-      qDone[qi] = oi;
-      const item = QUIZ[qi];
-      const btn = document.getElementById(`qb-${qi}-${oi}`);
-      const fb = document.getElementById(`qf-${qi}`);
-      if (oi === item.ok) {
-        qScore++;
-        btn.classList.add("border-emerald-400", "bg-emerald-950/50");
-        fb.className = "mt-2 text-xs text-emerald-300";
-        fb.textContent = "✓ " + item.fb;
-      } else {
-        btn.classList.add("border-rose-400", "bg-rose-950/50");
-        document.getElementById(`qb-${qi}-${item.ok}`).classList.add("border-emerald-400");
-        fb.className = "mt-2 text-xs text-rose-300";
-        fb.textContent = "✗ " + item.fb;
-      }
-      document.getElementById("quiz-score").textContent = `Scor: ${qScore} / 4`;
-    }
-
-    function openQuizModal() {
-      const m = document.getElementById("quiz-modal");
-      m.classList.remove("hidden");
-      m.classList.add("flex");
-    }
-
-    function closeQuizModal() {
-      const m = document.getElementById("quiz-modal");
-      m.classList.add("hidden");
-      m.classList.remove("flex");
-    }
-
-    // =========================================================================
-    // 6. BUCLA DE ANIMAȚIE & RESIZE
-    // =========================================================================
-    const clock = new THREE.Clock();
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-
-      if (teleportAnim) {
-        teleportAnim.progress = Math.min(1, teleportAnim.progress + dt * 1.45);
-        const t = 1 - Math.pow(1 - teleportAnim.progress, 3);
-        camera.position.lerpVectors(teleportAnim.startPos, teleportAnim.endPos, t);
-        yaw = teleportAnim.startYaw + (teleportAnim.endYaw - teleportAnim.startYaw) * t;
-        pitch = teleportAnim.startPitch + (teleportAnim.endPitch - teleportAnim.startPitch) * t;
-        applyCameraRotation();
-        if (teleportAnim.progress >= 1) teleportAnim = null;
-      } else {
-        const speed = 7.5 * dt;
-        const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-        if (keys["KeyW"] || keys["ArrowUp"]) camera.position.addScaledVector(forward, speed);
-        if (keys["KeyS"] || keys["ArrowDown"]) camera.position.addScaledVector(forward, -speed);
-        if (keys["KeyD"] || keys["ArrowRight"]) camera.position.addScaledVector(right, speed);
-        if (keys["KeyA"] || keys["ArrowLeft"]) camera.position.addScaledVector(right, -speed);
-
-        // Limite interioare ale muzeului
-        camera.position.x = Math.max(-20, Math.min(20, camera.position.x));
-        camera.position.z = Math.max(-25.5, Math.min(12, camera.position.z));
-      }
-
-      renderer.render(scene, camera);
-    }
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    window.onload = function () {
-      renderQuiz();
-      applyCameraRotation();
-      animate();
-    };
-  </script>
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
 </body>
 </html>
